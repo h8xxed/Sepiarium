@@ -16,7 +16,9 @@ A short video without sound, `sepiarium-demo-en.mp4`, is attached to [release 0.
 
 ## Why I made it
 
-I sometimes take photos for myself. Money is a bit tight at this stage of my life, but I had some Claude credits left, so I decided to use them to make a comfortable interface for RawTherapee, for anyone who may need it.
+I sometimes take photos for myself. Right now I can't afford the expensive subscriptions that well-known companies charge for photo editors. Then I found RawTherapee, which is free. I had some Claude credits left, so I used them to make a comfortable interface for it.
+
+I will be glad if it helps someone else too and they like the interface.
 
 The code was written with the help of Claude. If something does not work or feels awkward, please tell me in [Issues](../../issues). A screenshot and your Windows version help a lot.
 
