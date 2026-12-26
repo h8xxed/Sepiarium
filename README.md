@@ -14,6 +14,12 @@ Version 0.9 is a trial version. So far it has been tested mostly on the computer
 
 A short video without sound, `sepiarium-demo-en.mp4`, is attached to [release 0.9](../../releases/tag/v0.9).
 
+## Why I made it
+
+I sometimes take photos for myself. Money is a bit tight at this stage of my life, but I had some Claude credits left, so I decided to use them to make a comfortable interface for RawTherapee, for anyone who may need it.
+
+The code was written with the help of Claude. If something does not work or feels awkward, please tell me in [Issues](../../issues). A screenshot and your Windows version help a lot.
+
 ## What it does
 
 - **Library:** add folders or single photos, import from a memory card, browse by day, rate, label, search and filter.
