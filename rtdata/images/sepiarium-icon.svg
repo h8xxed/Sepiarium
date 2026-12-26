@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sepiarium program icon, GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3d44"/>
+      <stop offset="1" stop-color="#1b1d21"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#plate)"/>
+  <rect x="10" y="10" width="236" height="236" rx="52" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+  <g stroke-linecap="round" stroke-width="16" fill="none">
+    <path d="M56 84H200" stroke="#ffffff" stroke-opacity="0.24"/>
+    <path d="M56 128H200" stroke="#ffffff" stroke-opacity="0.24"/>
+    <path d="M56 172H200" stroke="#ffffff" stroke-opacity="0.24"/>
+    <path d="M56 84H150" stroke="#f2b33d"/>
+    <path d="M56 128H94" stroke="#e8674f"/>
+    <path d="M56 172H172" stroke="#3fb59a"/>
+  </g>
+  <g fill="#f6f6f7">
+    <circle cx="150" cy="84" r="19"/>
+    <circle cx="94" cy="128" r="19"/>
+    <circle cx="172" cy="172" r="19"/>
+  </g>
+</svg>

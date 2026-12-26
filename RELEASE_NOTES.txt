@@ -1,0 +1,25 @@
+SEPIARIUM 0.9: TRIAL VERSION
+
+Sepiarium is RawTherapee 5.13 with a new interface: a modified version, changed in 2026. It is an independent project, not affiliated with the RawTherapee team. The program is free software under the GNU GPL, version 3 or later, with no warranty.
+
+
+NEW IN COMPARISON WITH RAWTHERAPEE 5.13
+
+- Library: folders and single photos, import from a memory card, photos by day, last import, search and filters.
+- Develop: tools in categories, a search over all tools, history and snapshots, a view strip, before and after.
+- The filmstrip lies above the photo. To move it to the bottom, right-click a photo in it and choose "Move the filmstrip to the bottom".
+- Masks: a list over the photo, an overlay, a linear gradient and one panel of sliders for each mask.
+- Presets: a tree with folders, saving of chosen settings only, a preview under the pointer.
+- Copying of settings from one photo to many, with a choice of what to copy.
+- Film grain with amount, size and roughness.
+- One export window for a photo or a selection, with a background queue.
+- A new dark theme and the Inter font. Faster sliders and faster opening of the next photo.
+
+
+GOOD TO KNOW
+
+- The program starts in English. For another language, open Preferences, choose it on the General tab under Language, and restart the program.
+- The original photos are never changed. Edits are saved next to them in .pp3 files.
+- Drag a slider with Shift held for fine steps. Double-click its name to reset it.
+- Most tools work as in RawTherapee, so its documentation applies: https://rawpedia.rawtherapee.com/
+- The program is not digitally signed. Windows may show a SmartScreen warning at the first start.

@@ -1,0 +1,1342 @@
+/*
+  This file is part of Sepiarium, a modified RawTherapee.
+
+  RawTherapee is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  "Sepiarium Glass": dark surfaces with glass panels and capsule controls.
+  Everything not set here comes from RawTherapee.css. GTK 3 cannot blur what is behind
+  a widget, so glass is drawn with translucent gradients, a top highlight, a thin light
+  border and a soft shadow. Sizes are in em; 1em is about 12px at the default font size.
+*/
+
+@import url("RawTherapee.css");
+
+/*** Palette *********************************************************************************/
+@define-color pe_window          #0e0f11;
+@define-color pe_glass_top       rgba(255,255,255,0.14);
+@define-color pe_glass_bottom    rgba(255,255,255,0.045);
+@define-color pe_glass_border    rgba(255,255,255,0.16);
+@define-color pe_glass_highlight rgba(255,255,255,0.32);
+@define-color pe_glass_shadow    rgba(0,0,0,0.40);
+@define-color pe_photo_bed       rgba(0,0,0,0.38);
+@define-color pe_text            #eceef3;
+@define-color pe_text_secondary  rgba(255,255,255,0.60);
+@define-color pe_accent          #6aa8ff;
+@define-color pe_accent_top      rgba(130,185,255,0.85);
+@define-color pe_accent_bottom   rgba(70,135,240,0.75);
+/* Thumbnails are drawn on opaque surfaces, so their bed is an opaque dark color, not a translucent one. */
+@define-color pe_thumb_bed       #131417;
+@define-color pe_thumb_selected  #2a3a52;
+@define-color pe_hairline        rgba(255,255,255,0.07);
+@define-color pe_preset_hover    rgba(255,255,255,0.06);
+@define-color pe_preset_active   rgba(255,255,255,0.10);
+
+/* Sliders (read by Adjuster through lookup_color; the label rules are in RawTherapee.css). */
+@define-color slider_track         rgba(255,255,255,0.14);
+@define-color slider_fill          rgba(255,255,255,0.82);
+@define-color slider_zero          rgba(255,255,255,0.28);
+@define-color slider_knob          #ffffff;
+@define-color slider_shadow        rgba(0,0,0,0.5);
+@define-color slider_tint_mid      #b9c3cf;
+@define-color slider_label         #e7e9ee;
+@define-color slider_value         #f2f3f5;
+@define-color slider_value_default rgba(235,237,245,0.62);
+@define-color capsule_temp_cold    #4f86d9;
+@define-color capsule_temp_warm    #e1b54a;
+@define-color capsule_tint_green   #3fb24f;
+@define-color capsule_tint_magenta #c048c8;
+
+/* Colours of the develop icon tiles (style classes tint-<name>, see rtgui/toolcolors.h) and of the
+   sliders in each category (slider_fill_<name>, from the class fill-<name> of the card). */
+@define-color pe_tint_amber   #f5a623;
+@define-color pe_tint_yellow  #d9b100;
+@define-color pe_tint_orange  #ff8a00;
+@define-color pe_tint_crimson #ff375f;
+@define-color pe_tint_magenta #d14fd1;
+@define-color pe_tint_purple  #8e6cf0;
+@define-color pe_tint_blue    #0a84ff;
+@define-color pe_tint_teal    #32a9c9;
+@define-color pe_tint_green   #30b158;
+@define-color pe_tint_grey    #7d7f88;
+@define-color slider_fill_amber   @pe_tint_amber;
+@define-color slider_fill_blue    @pe_tint_blue;
+@define-color slider_fill_purple  @pe_tint_purple;
+@define-color slider_fill_green   @pe_tint_green;
+@define-color slider_fill_teal    @pe_tint_teal;
+@define-color slider_fill_crimson @pe_tint_crimson;
+@define-color slider_fill_orange  @pe_tint_orange;
+
+/*** Base ************************************************************************************/
+* {
+    color: @pe_text;
+    /* Inter ships with the program (fonts/); without it the system font is used. */
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI";
+    /* Light text on the dark glass: GTK draws Inter Regular thinner than a browser does, Medium
+       reads like the concept. Titles keep their own heavier weight. */
+    font-weight: 500;
+}
+
+*:disabled {
+    color: rgba(255,255,255,0.30);
+}
+
+window.background,
+dialog.background {
+    background-color: @pe_window;
+    /* Two faint, almost neutral glows: the panels read grey, as in the concept. The stops follow a
+       smoothstep curve, so the glow fades out without the edge
+       (ring) a straight fade leaves at its end; the main window and the editor window add a faint
+       grain when they cache this background (cacheWindowBackground), which removes the 8-bit steps. */
+    background-image:
+        radial-gradient(ellipse farthest-corner at 15% 0%,
+            rgba(20,23,29,1) 0%, rgba(20,23,29,0.957) 11%, rgba(20,23,29,0.844) 21%,
+            rgba(20,23,29,0.684) 32%, rgba(20,23,29,0.5) 43%, rgba(20,23,29,0.316) 53%,
+            rgba(20,23,29,0.156) 64%, rgba(20,23,29,0.043) 74%, rgba(20,23,29,0) 85%),
+        radial-gradient(ellipse farthest-corner at 100% 100%,
+            rgba(21,21,26,1) 0%, rgba(21,21,26,0.957) 10%, rgba(21,21,26,0.844) 20%,
+            rgba(21,21,26,0.684) 30%, rgba(21,21,26,0.5) 40%, rgba(21,21,26,0.316) 50%,
+            rgba(21,21,26,0.156) 60%, rgba(21,21,26,0.043) 70%, rgba(21,21,26,0) 80%);
+}
+
+tooltip {
+    background-color: rgba(20,21,24,0.96);
+    border: 1px solid @pe_glass_border;
+    border-radius: 0.666666666666666666em;
+}
+
+/* RawTherapee.css paints the pages of the tabs grey (#484848), which hides the dark window
+   behind every panel; the pages stay transparent so the panels read as glass on a dark ground. */
+#MainNotebook > stack,
+#RightNotebook > stack,
+#RightNotebook header,
+#RightNotebook tabs {
+    background-color: transparent;
+}
+
+#MainNotebook paned > separator {
+    background-color: transparent;
+    background-image: none;
+}
+
+.view:selected:not(check):not(radio) {
+    background-color: rgba(106,168,255,0.30);
+    color: #ffffff;
+}
+
+/*** Glass panels: develop, catalog and queue *************************************************/
+#DevelopLeftPanel,
+#EditorModules,
+#EditorFilmstrip,
+#LibraryPanel,
+#CatalogBrowserPane,
+#CatalogRightPanel,
+#QueueBrowser,
+#QueueSettings {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-radius: 1.666666666666666666em;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight, inset 0 -1px 1px rgba(0,0,0,0.25), 0 0.833333333333333333em 2.333333333333333333em @pe_glass_shadow;
+    padding: 0.5em;
+}
+
+#DevelopLeftPanel {
+    margin: 0.666666666666666666em 0 0.666666666666666666em 0.666666666666666666em;
+}
+
+#EditorModules {
+    margin: 0.666666666666666666em 0.666666666666666666em 0.666666666666666666em 0;
+}
+
+#EditorFilmstrip {
+    margin: 0 0.666666666666666666em 0.666666666666666666em;
+}
+
+#EditorFilmstrip.on-top {
+    margin: 0.666666666666666666em 0.666666666666666666em 0;
+}
+
+#LibraryPanel,
+#QueueBrowser {
+    margin: 0.666666666666666666em 0 0.666666666666666666em 0.666666666666666666em;
+}
+
+#CatalogBrowserPane {
+    margin: 0.666666666666666666em;
+}
+
+#CatalogRightPanel,
+#QueueSettings {
+    margin: 0.666666666666666666em 0.666666666666666666em 0.666666666666666666em 0;
+}
+
+#EditorModules > box,
+#DevelopLeftPanel frame,
+#DevelopLeftPanel .view,
+#DevelopLeftPanel treeview.view,
+#EditorFilmstrip .view,
+#PlacesPaned frame,
+#PlacesPaned .view,
+#PlacesPaned treeview.view,
+#LibraryPanel treeview.view,
+#LibraryPanel list,
+#LibraryPanel list row,
+#CatalogRightPanel .view,
+#QueueSettings viewport,
+#QueueSettings .view {
+    background-color: transparent;
+}
+
+#DevelopLeftPanel treeview.view:selected,
+#PlacesPaned treeview.view:selected,
+#LibraryPanel treeview.view:selected,
+#LibraryPanel list row:selected {
+    background-color: rgba(255,255,255,0.12);
+    color: #ffffff;
+    border-radius: 0.833333333333333333em;
+}
+
+/* Thumbnails of the catalog, the filmstrip and the queue lie on one dark bed. */
+#FileCatalog {
+    background-color: @pe_thumb_bed;
+}
+
+#FileCatalog:selected {
+    background-color: @pe_thumb_selected;
+}
+
+/* Section headings of the side panels: one style and one left line for all of them. */
+#Navigator > label,
+#ProfilePanel > label,
+#HistoryPanel > label,
+#Snapshots > label,
+#PlacesPaned frame > label,
+#PlacesPaned treeview header button label,
+#BatchQueueButtonsMainContainer > frame > label:not(.dummy) {
+    color: #ffffff;
+    font-weight: 600;
+    margin: 0;
+    padding: 0.25em 0.333333333333333333em 0.333333333333333333em;
+}
+
+/* Preset list of the develop panel: the rows paint their own hover and active background. */
+#PresetBrowserHeader .PresetBrowserTitle,
+#NavigatorHeader .NavigatorTitle,
+#HistoryHeader .HistoryTitle {
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.25em 0.333333333333333333em 0.333333333333333333em;
+}
+
+#PresetBrowserHeader button,
+#NavigatorHeader button,
+#HistoryHeader button {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+    min-width: 0;
+    padding: 0.166666666666666666em 0.333333333333333333em;
+}
+
+#PresetBrowserHeader button:hover,
+#NavigatorHeader button:hover,
+#HistoryHeader button:hover {
+    background-color: @pe_preset_hover;
+}
+
+#HistoryHeader button:checked {
+    background-color: @pe_preset_active;
+    color: @pe_text;
+}
+
+/* The titles of the history and the presets fold them: the title keeps its own padding, the
+   button adds none. */
+#HistoryHeader #HistoryFold,
+#PresetBrowserHeader #PresetBrowserFold {
+    padding: 0 0.333333333333333333em 0 0;
+}
+
+/* The section's own buttons on the right of a heading (+, …, hide panel, before / after) are grey
+   like the icon in front of the title, and full white under the pointer or while on. */
+#PresetBrowserHeader > button:not(#PresetBrowserFold),
+#NavigatorHeader > button,
+#HistoryHeader > button:not(#HistoryFold) {
+    opacity: 0.7;
+}
+
+#PresetBrowserHeader > button:not(#PresetBrowserFold):hover,
+#NavigatorHeader > button:hover,
+#HistoryHeader > button:not(#HistoryFold):hover,
+#HistoryHeader > button:checked {
+    opacity: 1;
+}
+
+/* The navigator's picture: no frame and no dark bars beside it, rounded corners (the code clips the
+   picture by this radius). */
+#PreviewWindow {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 6px;
+}
+
+/* The selected history step is one rounded pill across both columns, drawn by the code under the
+   list; the cells' own selection stays clear. */
+#DevelopLeftPanel treeview.view#HistoryList:selected {
+    background-color: transparent;
+}
+
+/* The hairlines between the sections of the left panel: under the navigator, and the handle
+   between the presets and the history (still draggable). Same colour and room on both. */
+#LeftSectionRule,
+#DevelopLeftSections > separator {
+    min-height: 1px;
+    background-color: @pe_hairline;
+    background-image: none;
+    margin: 0.333333333333333333em 0;
+}
+
+/* The grey icon in front of each section's title, 6 px before the title's text. */
+.SectionIcon {
+    margin: 0 0 0 0.333333333333333333em;
+    opacity: 0.75;
+}
+
+/* Snapshots: chips under the history. */
+#SnapshotChips {
+    padding: 0.333333333333333333em 0.25em 0.25em;
+}
+
+#SnapshotChips flowboxchild {
+    padding: 0;
+}
+
+#SnapshotChips button.SnapshotChip {
+    background-color: rgba(255,255,255,0.08);
+    background-image: none;
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+    color: @pe_text;
+    min-height: 0;
+    padding: 2px 10px;
+}
+
+#SnapshotChips button.SnapshotChip:hover {
+    background-color: rgba(255,255,255,0.14);
+}
+
+#SnapshotChips button.SnapshotAdd {
+    background-color: transparent;
+    border: 1px dashed rgba(255,255,255,0.22);
+    color: @pe_text_secondary;
+}
+
+/* "SNAPSHOTS" over the chips: small (size set in code), grey, semibold. */
+#SnapshotsTitle {
+    color: @pe_text_secondary;
+    font-weight: 600;
+    padding: 0.5em 0.333333333333333333em 0.166666666666666666em;
+}
+
+/* The end of a preset list that goes on below: a soft fade into the panel instead of a hard cut.
+   undershoot.bottom is drawn only while the list can still scroll down. The colour is the panel's
+   about three quarters down, where the list ends next to the history's usual height. */
+#PresetBrowser scrolledwindow undershoot.bottom {
+    background-color: transparent;
+    background-image: linear-gradient(to top, rgba(37,39,44,0.95), rgba(37,39,44,0));
+    background-size: 100% 2em;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+}
+
+#SnapshotChips button.SnapshotAdd:hover {
+    background-color: @pe_preset_hover;
+    color: @pe_text;
+}
+
+#PresetList,
+#PresetList:selected {
+    background-color: transparent;
+}
+
+#ProfilePanel > border,
+#PlacesPaned frame > border {
+    border: none;
+}
+
+#PlacesPaned treeview header button {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+/* Deep folders keep their names readable: 12 px per level instead of 18. */
+#PlacesPaned treeview,
+#LibraryPanel treeview {
+    -GtkTreeView-expander-size: 10;
+}
+
+/* Queue settings: cards with a heading inside instead of frames with a label on the line. */
+#BatchQueueButtonsMainContainer > frame {
+    background-color: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 1.166666666666666666em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    padding: 0.333333333333333333em 0.666666666666666666em 0.666666666666666666em;
+    margin: 0;
+}
+
+#BatchQueueButtonsMainContainer > frame:nth-child(n) > border {
+    border: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* The queue switch looks like the switches of the tool cards (36 x 20 px), not like an 11em bar. */
+#QueueSwitch,
+#ImportDialog switch {
+    min-width: 3em;
+    min-height: 1.666666666666666666em;
+    margin: 0.25em 0 0.25em 0.333333333333333333em;
+    color: transparent;
+    background-color: rgba(255,255,255,0.16);
+    background-image: none;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.30);
+    padding: 1px;
+}
+
+#QueueSwitch:checked,
+#ImportDialog switch:checked {
+    background-image: linear-gradient(to bottom, @pe_accent_top, @pe_accent_bottom);
+    border-color: rgba(255,255,255,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+#QueueSwitch slider,
+#ImportDialog switch slider {
+    min-width: 1.333333333333333333em;
+    min-height: 1.333333333333333333em;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    background-image: none;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+}
+
+#QueueSwitch image,
+#ImportDialog switch image {
+    color: transparent;
+}
+
+/* The count of waiting jobs beside the Export tab; green while the queue runs. The font size is set in code. */
+#ExportTabBadge {
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background-color: @pe_accent;
+    color: #ffffff;
+}
+
+#ExportTabBadge.running {
+    background-color: @pe_tint_green;
+}
+
+/* Processing in Develop: a small glass pill at the top left of the photo, shown only while working;
+   the bar in it is a thin line. */
+#EditorProgressPill {
+    background-color: rgba(32,35,43,0.82);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight, 0 4px 16px @pe_glass_shadow;
+    min-height: 28px;
+    padding: 0 12px;
+}
+
+#EditorStatusText {
+    color: @pe_text_secondary;
+}
+
+#EditorStatusBar trough,
+#EditorStatusBar progress {
+    min-height: 4px;
+    border-radius: 999px;
+}
+
+#EditorStatusBar trough {
+    background-color: rgba(255,255,255,0.10);
+}
+
+#EditorStatusBar progress {
+    background-color: @pe_accent;
+}
+
+/* The catalog status: only the text while idle, without an empty trough under it. */
+#MainProgress.idle trough,
+#MainProgress.idle progress {
+    min-height: 0;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+}
+
+#MainProgress text {
+    color: @pe_text_secondary;
+}
+
+/* The pane handles stay usable but no longer draw a line. */
+#EditorLeftPaned > separator,
+#EditorRightPaned > separator,
+#DevelopLeftPanel > separator {
+    background-color: transparent;
+    background-image: none;
+}
+
+/* Photo: a neutral bed without glass, highlights or color casts. */
+#DevelopStage {
+    margin: 0.666666666666666666em;
+}
+
+#BeforeAfterContainer frame {
+    background-color: @pe_photo_bed;
+    border-radius: 1.666666666666666666em;
+}
+
+#BeforeAfterContainer frame border {
+    border: none;
+}
+
+/*** Glass buttons and tabs ******************************************************************/
+button,
+button.text-button.toggle {
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    transition: background-image 140ms ease-out, box-shadow 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+
+button:hover,
+button.text-button.toggle:hover {
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.20), rgba(255,255,255,0.08));
+    border-color: rgba(255,255,255,0.20);
+}
+
+button:active {
+    background-image: linear-gradient(to bottom, rgba(0,0,0,0.20), rgba(255,255,255,0.05));
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+}
+
+button:checked,
+button.text-button.toggle:checked {
+    background-image: linear-gradient(to bottom, @pe_accent_top, @pe_accent_bottom);
+    border-color: rgba(255,255,255,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    color: #ffffff;
+}
+
+button.flat {
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+button.flat:hover {
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+}
+
+button:disabled {
+    background-image: none;
+    border-color: rgba(255,255,255,0.06);
+    box-shadow: none;
+}
+
+/* Histogram header: quiet text that lights up under the pointer. */
+#HistogramHeader {
+    color: @pe_text_secondary;
+    background-color: transparent;
+    background-image: none;
+}
+
+#HistogramHeader:hover {
+    color: @pe_text;
+    background-color: rgba(255,255,255,0.06);
+}
+
+#HistogramHeader label {
+    color: inherit;
+}
+
+#HistogramMenuButton {
+    color: @pe_text_secondary;
+    background-color: transparent;
+    background-image: none;
+}
+
+#HistogramMenuButton:hover,
+#HistogramMenuButton:checked {
+    color: @pe_text;
+    background-color: rgba(255,255,255,0.06);
+}
+
+#HistogramMenuSection {
+    color: @pe_text_secondary;
+}
+
+/* The histogram as a card, as in the concept: the right panel's card glass, the graph straight on it,
+   the shot line in the faintest text with tabular figures (its size is set in code). The element name
+   is needed: "#EditorModules > box" clears the background and padding of the right panel's boxes. */
+box#HistogramFrame {
+    background-color: rgba(255,255,255,0.055);
+    background-image: none;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    padding: 10px 12px 8px 12px;
+}
+
+#HistogramFrame #HistogramHeader {
+    padding: 0;
+}
+
+#HistogramFrame #HistogramHeader:hover {
+    background-color: transparent;
+}
+
+#HistogramFrame #HistogramHeader,
+#HistogramFrame #HistogramMenuButton {
+    margin-bottom: 6px;
+}
+
+#HistogramFrame #HistogramArea {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+}
+
+#HistogramFrame #HistogramRGBArea {
+    background-color: rgba(0,0,0,0.18);
+    background-image: none;
+    border: none;
+    border-radius: 3px;
+}
+
+#HistogramInfo {
+    margin-top: 6px;
+}
+
+#HistogramInfo label {
+    color: rgba(235,237,245,0.38);
+}
+
+#DevelopToolStrip,
+#DevelopHeader {
+    background-color: transparent;
+}
+
+/* The picking tools fill the row evenly, with air above the histogram and a faint line under it. */
+#DevelopToolStrip {
+    padding: 0.333333333333333333em 0.333333333333333333em;
+    border-bottom: 1px solid @pe_hairline;
+}
+
+/* Category bar: icon tiles with 11 px captions; the selected one is lit in the accent color. */
+#DevelopCategoryBar button,
+#DevelopCategoryBar button:hover,
+#DevelopCategoryBar button:checked {
+    background-image: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0.833333333333333333em;
+    padding: 0.25em 0 0.166666666666666666em;
+}
+
+#DevelopCategoryBar button:hover {
+    background-color: rgba(255,255,255,0.06);
+}
+
+#DevelopCategoryIcon {
+    min-width: 2.5em;
+    min-height: 2.5em;
+    border-radius: 0.75em;
+    background-color: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* The selected category: a light pad around its coloured tile. */
+#DevelopCategoryBar button:checked {
+    background-color: rgba(255,255,255,0.10);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+
+#DevelopCategoryBar button:checked #DevelopCategoryIcon {
+    border-color: rgba(255,255,255,0.25);
+}
+
+/* Coloured tiles under the white icons of the categories and tools; the dot before the category
+   title has the colour of the category. A tile without a colour of its own (tint-neutral) keeps
+   the plain glass. */
+#DevelopCategoryIcon.tint-amber, #ToolCardIcon.tint-amber, #DevelopCategoryTitleDot.tint-amber { background-color: @pe_tint_amber; }
+#DevelopCategoryIcon.tint-yellow, #ToolCardIcon.tint-yellow, #DevelopCategoryTitleDot.tint-yellow { background-color: @pe_tint_yellow; }
+#DevelopCategoryIcon.tint-orange, #ToolCardIcon.tint-orange, #DevelopCategoryTitleDot.tint-orange { background-color: @pe_tint_orange; }
+#DevelopCategoryIcon.tint-crimson, #ToolCardIcon.tint-crimson, #DevelopCategoryTitleDot.tint-crimson { background-color: @pe_tint_crimson; }
+#DevelopCategoryIcon.tint-magenta, #ToolCardIcon.tint-magenta, #DevelopCategoryTitleDot.tint-magenta { background-color: @pe_tint_magenta; }
+#DevelopCategoryIcon.tint-purple, #ToolCardIcon.tint-purple, #DevelopCategoryTitleDot.tint-purple { background-color: @pe_tint_purple; }
+#DevelopCategoryIcon.tint-blue, #ToolCardIcon.tint-blue, #DevelopCategoryTitleDot.tint-blue { background-color: @pe_tint_blue; }
+#DevelopCategoryIcon.tint-teal, #ToolCardIcon.tint-teal, #DevelopCategoryTitleDot.tint-teal { background-color: @pe_tint_teal; }
+#DevelopCategoryIcon.tint-green, #ToolCardIcon.tint-green, #DevelopCategoryTitleDot.tint-green { background-color: @pe_tint_green; }
+#DevelopCategoryIcon.tint-grey, #ToolCardIcon.tint-grey, #DevelopCategoryTitleDot.tint-grey { background-color: @pe_tint_grey; }
+
+#DevelopCategoryIcon.tint-spectrum, #ToolCardIcon.tint-spectrum, #DevelopCategoryTitleDot.tint-spectrum {
+    background-image: linear-gradient(135deg, #ff375f, #bf5af2 50%, #0a84ff);
+}
+
+#DevelopCategoryIcon.tint-warmcool, #ToolCardIcon.tint-warmcool, #DevelopCategoryTitleDot.tint-warmcool {
+    background-image: linear-gradient(135deg, #4f86d9, #e1b54a);
+}
+
+#DevelopCategoryLabel {
+    color: @pe_text_secondary;
+}
+
+#DevelopCategoryBar button:checked #DevelopCategoryLabel {
+    color: #ffffff;
+}
+
+#DevelopCategoryDot {
+    background-color: @pe_accent;
+    border: 1px solid @pe_window;
+}
+
+/* Small round buttons at the end of the search row (histogram, metadata). */
+#DevelopSearchRow button {
+    min-width: 2.333333333333333333em;
+    min-height: 2.333333333333333333em;
+    padding: 0;
+}
+
+/* "Find a tool": a rounded field before those buttons. */
+#DevelopToolSearch {
+    min-height: 2.333333333333333333em;
+    border-radius: 1.166666666666666666em;
+    padding: 0 0.666666666666666666em;
+}
+
+/* While searching, every page with matches gets its category name above it. */
+#DevelopSearchHeading {
+    color: @pe_text_secondary;
+    font-weight: 600;
+}
+
+#DevelopSearchEmpty {
+    color: @pe_text_secondary;
+}
+
+#DevelopCategoryTitleDot {
+    min-width: 0.666666666666666666em;
+    min-height: 0.666666666666666666em;
+    margin-right: 0.5em;
+    border-radius: 0.333333333333333333em;
+}
+
+#DevelopCategoryTitle {
+    color: #ffffff;
+    font-family: "Inter Display", "Segoe UI Variable Display", "Segoe UI";
+    font-weight: 600;
+}
+
+/* Figures of equal width, so that numbers do not shift while they change. */
+#DevelopCategoryCount,
+#Navigator label,
+#NavigatorValueLine {
+    font-feature-settings: "tnum";
+}
+
+#NavigatorDimension {
+    color: @pe_text_secondary;
+}
+
+/* The value line while the pointer is not over the photo: the mode's letters with dashes, pale. */
+#NavigatorValueLine.placeholder {
+    color: @pe_text_secondary;
+    opacity: 0.6;
+}
+
+#DevelopCategoryCount {
+    color: @pe_text_secondary;
+}
+
+/* "Curves": one always-open card like the tool cards. */
+#CurvesCard {
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 1.166666666666666666em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    padding-bottom: 0.5em;
+}
+
+#CurvesCardHeader {
+    min-height: 4.166666666666666666em;
+    padding: 0 0.666666666666666666em;
+}
+
+#CurvesCardTitle {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* The curve editor keeps the same inner margins as the content of the other cards. */
+#CurvesCard > box:not(#CurvesCardHeader) {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 0.5em 0.666666666666666666em 0;
+}
+
+#MainNotebook header,
+#MainNotebook tabs {
+    background-color: transparent;
+}
+
+#MainNotebook > header.top {
+    padding: 0.5em 0.666666666666666666em 0.25em;
+}
+
+#MainNotebook > header.top tab {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.333333333333333333em 1.333333333333333333em;
+    transition: background-color 140ms ease-out, box-shadow 140ms ease-out, color 140ms ease-out;
+}
+
+#MainNotebook tab:hover {
+    background-color: rgba(255,255,255,0.08);
+}
+
+#MainNotebook tab:checked {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0.13));
+    border-color: rgba(255,255,255,0.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 6px rgba(0,0,0,0.3);
+}
+
+#MainNotebook tab:checked label {
+    color: #ffffff;
+}
+
+/*** Tool cards of the develop panel ********************************************************/
+/* Rounded glass card, 6 px apart, header about 50 px, semibold name (its 14 px size is set in toolpanelcoord.cc). */
+#MyExpander.ToolCard {
+    background-color: rgba(255,255,255,0.055);
+    background-image: none;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 1.166666666666666666em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    margin: 0 0 0.5em 0;
+}
+
+#MyExpander.ToolCard.expanded {
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+    border-color: rgba(255,255,255,0.18);
+}
+
+#MyExpander.ToolCard > #MyExpanderTitle {
+    border-radius: 1.166666666666666666em;
+    background-color: transparent;
+}
+
+/* GTK 3 ignores min-height on an event box, so the header box inside it sets the height. */
+#MyExpander.ToolCard > #MyExpanderTitle > box {
+    min-height: 4.166666666666666666em;
+    padding: 0 0.333333333333333333em 0 0.666666666666666666em;
+}
+
+#MyExpander.ToolCard > #MyExpanderTitle:hover {
+    background-color: rgba(255,255,255,0.04);
+}
+
+#MyExpander.ToolCard > #MyExpanderTitle label {
+    font-weight: 600;
+    color: rgba(255,255,255,0.74);
+}
+
+#MyExpander.ToolCard.Fold > #MyExpanderTitle label,
+#MyExpander.ToolCard.enabledTool > #MyExpanderTitle label,
+#MyExpander.ToolCard > #MyExpanderTitle:hover label {
+    color: #ffffff;
+}
+
+#ToolCardIcon {
+    min-width: 2.5em;
+    min-height: 2.5em;
+    margin-right: 0.666666666666666666em;
+    border-radius: 0.75em;
+    background-color: rgba(255,255,255,0.08);
+}
+
+/* RawTherapee.css dims the white icons to its grey; here they stay white on their tiles. */
+#DevelopCategoryIcon image,
+#ToolCardIcon image {
+    opacity: 1;
+}
+
+/* The content of a card sits on the card itself, without the old grey band. */
+#MyExpander.ToolCard > #ExpanderBox > box,
+#MyExpander.ToolCard > #ExpanderBox > grid {
+    background-color: transparent;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 0.5em 0.666666666666666666em 0.666666666666666666em;
+}
+
+/*** Tool switches (36 x 20 px; the size is in RawTherapee.css) *****************************/
+#MyExpanderSwitch {
+    color: transparent;
+    background-color: rgba(255,255,255,0.16);
+    background-image: none;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.30);
+    padding: 1px;
+    transition: background-color 140ms ease-out, background-image 140ms ease-out;
+}
+
+#MyExpanderSwitch:checked {
+    background-image: linear-gradient(to bottom, @pe_accent_top, @pe_accent_bottom);
+    border-color: rgba(255,255,255,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+#MyExpanderSwitch slider {
+    background-color: #ffffff;
+    background-image: none;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+}
+
+#MyExpanderSwitch:disabled slider {
+    background-color: rgba(255,255,255,0.35);
+}
+
+/* Mixed state in batch editing: dimmed, with a dash on the knob. */
+#MyExpanderSwitch.inconsistent {
+    background-color: rgba(255,255,255,0.10);
+}
+
+#MyExpanderSwitch.inconsistent slider {
+    opacity: 1;
+    background-color: rgba(255,255,255,0.70);
+    background-image: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.55) 55%, transparent 55%);
+    background-size: 50% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/*** Notices ********************************************************************************/
+#Toast {
+    background-color: rgba(28,30,34,0.82);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    color: #ffffff;
+    border: 1px solid @pe_glass_border;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight, 0 0.666666666666666666em 1.666666666666666666em @pe_glass_shadow;
+    padding: 0.583333333333333333em 1.5em;
+    margin: 0 1.333333333333333333em 1.333333333333333333em;
+}
+
+/*** Fields, menus, scrollbars ***************************************************************/
+entry, spinbutton {
+    background-color: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 0.666666666666666666em;
+}
+
+entry:hover, spinbutton:hover {
+    background-color: rgba(0,0,0,0.20);
+}
+
+menu, .menu, popover {
+    background-color: rgba(28,29,33,0.98);
+    border: 1px solid @pe_glass_border;
+    border-radius: 0.833333333333333333em;
+}
+
+scrollbar {
+    background-color: transparent;
+}
+
+scrollbar slider {
+    background-color: rgba(255,255,255,0.28);
+    border-radius: 999px;
+}
+
+scrollbar slider:hover {
+    background-color: rgba(255,255,255,0.45);
+}
+
+/*** Library: the sidebar of the catalog, the section title and the empty library ***********/
+#LibraryPanel list row {
+    border-radius: 0.666666666666666666em;
+    padding: 0;
+}
+
+#LibraryPanel list row:hover {
+    background-color: rgba(255,255,255,0.06);
+}
+
+#LibraryPanel list row:selected:hover {
+    background-color: rgba(255,255,255,0.14);
+}
+
+#LibraryHeading {
+    color: @pe_text_secondary;
+    font-weight: 600;
+}
+
+.library-count {
+    color: @pe_text_secondary;
+    font-feature-settings: "tnum";
+}
+
+.library-unavailable,
+.library-unavailable .library-count {
+    color: rgba(255,255,255,0.32);
+}
+
+/* The number of photos next to the day headers of the library grid (drawn in code). */
+@define-color library_day_count @pe_text_secondary;
+
+#LibraryAddButton,
+#LibraryAddToLibrary,
+#ImportAddButton,
+#SelectionDevelop {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, @pe_accent_top, @pe_accent_bottom);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 0.833333333333333333em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0.5em 1.333333333333333333em rgba(30,90,200,0.35);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.25em 1.333333333333333333em;
+}
+
+#LibraryAddButton:hover,
+#LibraryAddToLibrary:hover,
+#ImportAddButton:hover,
+#SelectionDevelop:hover {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0.666666666666666666em 1.833333333333333333em rgba(30,90,200,0.55);
+}
+
+#LibraryAddButton label,
+#LibraryAddToLibrary label,
+#ImportAddButton label,
+#SelectionDevelop label {
+    color: #ffffff;
+}
+
+/* They wait while a copy runs, and "Add N photos" until the summary is ready. */
+#LibraryAddButton:disabled,
+#LibraryAddToLibrary:disabled,
+#ImportAddButton:disabled,
+#SelectionDevelop:disabled {
+    background-image: none;
+    background-color: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.06);
+    box-shadow: none;
+}
+
+#LibraryAddButton:disabled label,
+#LibraryAddToLibrary:disabled label,
+#ImportAddButton:disabled label,
+#SelectionDevelop:disabled label {
+    color: rgba(255,255,255,0.30);
+}
+
+#LibraryBrowseButton,
+#LibraryBackButton {
+    color: @pe_text_secondary;
+}
+
+#LibraryBrowseButton:hover,
+#LibraryBackButton:hover {
+    color: @pe_text;
+}
+
+#LibraryTitle,
+#LibraryEmptyTitle {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* The page of the empty library lies on the same dark bed as the thumbnails, not on the grey of the tab page. */
+#LibraryContent {
+    background-color: @pe_thumb_bed;
+}
+
+#LibraryEmpty {
+    background-color: transparent;
+    border: 2px dashed rgba(255,255,255,0.12);
+    border-radius: 1em;
+}
+
+#LibraryEmptyIcon {
+    background-color: rgba(255,255,255,0.06);
+    border-radius: 1.833333333333333333em;
+}
+
+#LibraryEmptyText {
+    color: @pe_text_secondary;
+}
+
+#LibraryEmptyHint {
+    color: rgba(255,255,255,0.40);
+}
+
+/* The row above the grid: search, «Filter», thumbnail size and «…» are quiet rounded fields, as in the mockup. */
+#LibraryHeader .library-tool,
+#LibraryHeader entry {
+    background-color: rgba(255,255,255,0.06);
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 0.666666666666666666em;
+    box-shadow: none;
+}
+
+#LibraryHeader .library-tool:hover,
+#LibraryHeader entry:hover {
+    background-color: rgba(255,255,255,0.10);
+}
+
+#LibraryHeader .library-tool:checked,
+#LibraryHeader entry:focus {
+    background-color: rgba(255,255,255,0.14);
+}
+
+#LibraryFilterDot {
+    background-color: @pe_accent;
+    border-radius: 999px;
+}
+
+/* The selection bar: a glass pill floating at the bottom of the grid (GTK 3 does not blur what is under it). */
+#SelectionBar {
+    background-color: rgba(32,35,43,0.82);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-radius: 1.5em;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight;
+}
+
+#SelectionCount {
+    color: @pe_text_secondary;
+}
+
+#SelectionBar .selection-action {
+    background-color: rgba(255,255,255,0.06);
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 0.666666666666666666em;
+    box-shadow: none;
+}
+
+#SelectionBar .selection-action:hover {
+    background-color: rgba(255,255,255,0.10);
+}
+
+/*** Over the photo in Develop: the zoom capsule ****************************************/
+#ViewCapsule {
+    background-color: rgba(32,35,43,0.82);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-radius: 1em;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight, 0 4px 16px @pe_glass_shadow;
+    padding: 2px 6px;
+}
+
+#ViewCapsule button {
+    background-image: none;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    min-height: 2.333333333333333333em;
+    min-width: 2.333333333333333333em;
+    padding: 0;
+}
+
+#ViewCapsule button:hover {
+    background-color: rgba(255,255,255,0.10);
+}
+
+#ViewCapsule button:checked {
+    background-color: rgba(255,255,255,0.16);
+}
+
+#ViewCapsule label {
+    color: @pe_text;
+    font-feature-settings: "tnum";
+}
+
+#ViewCapsule separator {
+    background-color: @pe_hairline;
+    margin: 6px 2px;
+}
+
+/* Mask list over the photo: glass like the zoom capsule. */
+#MaskListCard {
+    background-color: rgba(32,35,43,0.86);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 @pe_glass_highlight, 0 4px 16px @pe_glass_shadow;
+}
+
+#MaskListCard label {
+    color: @pe_text;
+}
+
+#MaskList row:selected {
+    background-color: alpha(@pe_accent, 0.26);
+}
+
+#MaskList row.off label {
+    color: alpha(@pe_text, 0.45);
+}
+
+/*** Folding view strip at the top of the photo (T) ***********************************************/
+#ViewStrip {
+    background-color: rgba(32,35,43,0.86);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    box-shadow: inset 0 -1px 0 @pe_glass_highlight, 0 4px 16px @pe_glass_shadow;
+    padding: 2px 10px 4px 10px;
+}
+
+#ViewStrip button {
+    background-image: none;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 0;
+}
+
+#ViewStrip button:hover {
+    background-color: rgba(255,255,255,0.10);
+}
+
+#ViewStrip button:checked {
+    background-color: rgba(255,255,255,0.16);
+}
+
+#ViewStrip .view-strip-group-title {
+    color: @pe_text_secondary;
+    margin: 0 4px;
+}
+
+#ViewStrip separator {
+    background-color: @pe_hairline;
+    margin: 6px 0;
+}
+
+#ViewStripTongue {
+    background-color: rgba(32,35,43,0.82);
+    background-image: linear-gradient(to bottom, @pe_glass_top, @pe_glass_bottom);
+    border: 1px solid @pe_glass_border;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 8px @pe_glass_shadow;
+    min-height: 12px;
+    min-width: 28px;
+    padding: 0;
+}
+
+#ViewStripTongue:hover {
+    background-color: rgba(48,52,62,0.92);
+}
+
+/*** "Add photos" window *****************************************************************/
+#ImportDialog.background {
+    background-color: #1c1f26;
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+}
+
+#ImportSource {
+    background-color: rgba(255,255,255,0.05);
+    border-radius: 1em;
+}
+
+#ImportSourceIcon {
+    background-color: rgba(106,168,255,0.15);
+    border-radius: 0.75em;
+}
+
+#ImportPath {
+    font-weight: 600;
+}
+
+#ImportDialog .import-small,
+#ImportDestinationTitle,
+#ImportFolderNote {
+    color: @pe_text_secondary;
+}
+
+#ImportDestinationPath {
+    font-weight: 500;
+}
+
+#ImportDialog separator {
+    background-color: @pe_hairline;
+}
+
+.import-preview {
+    background-color: rgba(255,255,255,0.07);
+    color: #ffffff;
+}
+
+#ImportDialog .import-link,
+#ImportDialog .import-link label {
+    color: @pe_accent;
+}
+
+#ImportDialog .import-link:hover label {
+    color: #ffffff;
+}
+
+/* Keep in place / Copy: one rounded field with the chosen half lighter. */
+#ImportMode {
+    background-color: rgba(255,255,255,0.06);
+    border-radius: 0.75em;
+}
+
+#ImportMode button {
+    background-image: none;
+    border-color: transparent;
+    border-radius: 0.583333333333333333em;
+    box-shadow: none;
+    color: @pe_text_secondary;
+}
+
+#ImportMode button:hover {
+    color: @pe_text;
+}
+
+#ImportMode button:checked {
+    background-image: none;
+    background-color: rgba(255,255,255,0.14);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.30);
+    color: @pe_text;
+}
